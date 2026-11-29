@@ -1,0 +1,268 @@
+数据库包含 17 张表。
+
+========================================
+表名: ADMISSIONS
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - SUBJECT_ID (INT) 患者ID
+  - HADM_ID (INT) 住院ID
+  - ADMITTIME (TIMESTAMP(0))  [⏱️ 时间列: 入院时间]
+  - DISCHTIME (TIMESTAMP(0))  [⏱️ 时间列: 出院时间]
+  - ADMISSION_TYPE (VARCHAR(50)) 入院类型
+  - ADMISSION_LOCATION (VARCHAR(50)) 入院来源
+  - DISCHARGE_LOCATION (VARCHAR(50)) 出院去向
+  - INSURANCE (VARCHAR(255)) 保险类型
+  - LANGUAGE (VARCHAR(10)) 语言
+  - MARITAL_STATUS (VARCHAR(50)) 婚姻状况
+  - ETHNICITY (VARCHAR(200)) 种族
+  - AGE (INT) 年龄
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'SUBJECT_ID': 366, 'HADM_ID': 134462, 'ADMITTIME': '2101-12-04 20:27:00', 'DISCHTIME': '2101-12-08 15:18:00', 'ADMISSION_TYPE': 'emergency', 'ADMISSION_LOCATION': 'emergency room admit', 'DISCHARGE_LOCATION': 'home health care', 'INSURANCE': 'medicare', 'LANGUAGE': 'engl', 'MARITAL_STATUS': 'single', 'ETHNICITY': 'hispanic or latino', 'AGE': 52}
+  {'ROW_ID': 1, 'SUBJECT_ID': 369, 'HADM_ID': 145787, 'ADMITTIME': '2104-10-18 07:15:00', 'DISCHTIME': '2104-10-25 14:20:00', 'ADMISSION_TYPE': 'elective', 'ADMISSION_LOCATION': 'phys referral/normal deli', 'DISCHARGE_LOCATION': 'snf', 'INSURANCE': 'medicare', 'LANGUAGE': None, 'MARITAL_STATUS': 'married', 'ETHNICITY': 'white', 'AGE': 75}
+
+========================================
+表名: CHARTEVENTS
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - SUBJECT_ID (INT) 患者ID
+  - HADM_ID (INT) 住院ID
+  - ICUSTAY_ID (INT) ICU停留ID
+  - ITEMID (INT) 项目ID
+  - CHARTTIME (TIMESTAMP(0))  [⏱️ 时间列: 记录时间]
+  - VALUENUM (DOUBLE PRECISION) 数值结果
+  - VALUEUOM (VARCHAR(50)) 结果单位
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'SUBJECT_ID': 138, 'HADM_ID': 108120, 'ICUSTAY_ID': 275067, 'ITEMID': 51, 'CHARTTIME': '2104-11-06 17:30:00', 'VALUENUM': 103.0, 'VALUEUOM': 'mmhg'}
+  {'ROW_ID': 1, 'SUBJECT_ID': 138, 'HADM_ID': 108120, 'ICUSTAY_ID': 275067, 'ITEMID': 8368, 'CHARTTIME': '2104-11-06 17:45:00', 'VALUENUM': 64.0, 'VALUEUOM': 'mmhg'}
+
+========================================
+表名: COST
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - SUBJECT_ID (INT) 患者ID
+  - HADM_ID (INT) 住院ID
+  - EVENT_TYPE (VARCHAR(20)) 费用事件类型
+  - EVENT_ID (INT) 费用事件ID
+  - CHARGETIME (TIMESTAMP(0))  [⏱️ 时间列: 计费时间]
+  - COST (DOUBLE PRECISION) 费用
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'SUBJECT_ID': 273, 'HADM_ID': 158689, 'EVENT_TYPE': 'diagnoses_icd', 'EVENT_ID': 0, 'CHARGETIME': '2104-04-28 06:11:00', 'COST': 4.68}
+  {'ROW_ID': 1, 'SUBJECT_ID': 273, 'HADM_ID': 158689, 'EVENT_TYPE': 'diagnoses_icd', 'EVENT_ID': 1, 'CHARGETIME': '2104-04-28 06:11:00', 'COST': 3.88}
+
+========================================
+表名: DIAGNOSES_ICD
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - SUBJECT_ID (INT) 患者ID
+  - HADM_ID (INT) 住院ID
+  - ICD9_CODE (VARCHAR(10)) ICD-9编码
+  - CHARTTIME (TIMESTAMP(0))  [⏱️ 时间列: 记录时间]
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'SUBJECT_ID': 273, 'HADM_ID': 158689, 'ICD9_CODE': 'v1052', 'CHARTTIME': '2104-04-28 06:11:00'}
+  {'ROW_ID': 1, 'SUBJECT_ID': 273, 'HADM_ID': 158689, 'ICD9_CODE': '7767', 'CHARTTIME': '2104-04-28 06:11:00'}
+
+========================================
+表名: D_ICD_DIAGNOSES
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - ICD9_CODE (VARCHAR(10)) ICD-9编码
+  - SHORT_TITLE (VARCHAR(50)) 简短标题
+  - LONG_TITLE (VARCHAR(255)) 完整标题
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'ICD9_CODE': '01166', 'SHORT_TITLE': 'tb pneumonia-oth test', 'LONG_TITLE': 'tuberculous pneumonia [any form], tubercle bacilli not found by bacteriological or histological examination, but tuberculosis confirmed by other methods [inoculation of animals]'}
+  {'ROW_ID': 1, 'ICD9_CODE': '01170', 'SHORT_TITLE': 'tb pneumothorax-unspec', 'LONG_TITLE': 'tuberculous pneumothorax, unspecified'}
+
+========================================
+表名: D_ICD_PROCEDURES
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - ICD9_CODE (VARCHAR(10)) ICD-9编码
+  - SHORT_TITLE (VARCHAR(50)) 简短标题
+  - LONG_TITLE (VARCHAR(255)) 完整标题
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'ICD9_CODE': '851', 'SHORT_TITLE': 'canthotomy', 'LONG_TITLE': 'canthotomy'}
+  {'ROW_ID': 1, 'ICD9_CODE': '852', 'SHORT_TITLE': 'blepharorrhaphy', 'LONG_TITLE': 'blepharorrhaphy'}
+
+========================================
+表名: D_ITEMS
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - ITEMID (INT) 项目ID
+  - LABEL (VARCHAR(200)) 项目名称
+  - LINKSTO (VARCHAR(50)) 关联表
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'ITEMID': 497, 'LABEL': 'patient controlled analgesia (pca) [inject]', 'LINKSTO': 'chartevents'}
+  {'ROW_ID': 1, 'ITEMID': 498, 'LABEL': 'pca lockout (min)', 'LINKSTO': 'chartevents'}
+
+========================================
+表名: D_LABITEMS
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - ITEMID (INT) 项目ID
+  - LABEL (VARCHAR(200)) 项目名称
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'ITEMID': 51346, 'LABEL': 'blasts'}
+  {'ROW_ID': 1, 'ITEMID': 51347, 'LABEL': 'eosinophils'}
+
+========================================
+表名: ICUSTAYS
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - SUBJECT_ID (INT) 患者ID
+  - HADM_ID (INT) 住院ID
+  - ICUSTAY_ID (INT) ICU停留ID
+  - FIRST_CAREUNIT (VARCHAR(20)) 首次护理单元
+  - LAST_CAREUNIT (VARCHAR(20)) 最后护理单元
+  - FIRST_WARDID (SMALLINT) 首次病房ID
+  - LAST_WARDID (SMALLINT) 最后病房ID
+  - INTIME (TIMESTAMP(0))  [⏱️ 时间列: 进入时间]
+  - OUTTIME (TIMESTAMP(0))  [⏱️ 时间列: 离开时间]
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'SUBJECT_ID': 269, 'HADM_ID': 106296, 'ICUSTAY_ID': 206613, 'FIRST_CAREUNIT': 'micu', 'LAST_CAREUNIT': 'micu', 'FIRST_WARDID': 50, 'LAST_WARDID': 50, 'INTIME': '2100-11-22 11:05:29', 'OUTTIME': '2100-11-25 17:46:57'}
+  {'ROW_ID': 1, 'SUBJECT_ID': 273, 'HADM_ID': 158689, 'ICUSTAY_ID': 241507, 'FIRST_CAREUNIT': 'sicu', 'LAST_CAREUNIT': 'sicu', 'FIRST_WARDID': 57, 'LAST_WARDID': 57, 'INTIME': '2104-04-28 06:12:05', 'OUTTIME': '2104-04-29 17:52:11'}
+
+========================================
+表名: INPUTEVENTS_CV
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - SUBJECT_ID (INT) 患者ID
+  - HADM_ID (INT) 住院ID
+  - ICUSTAY_ID (INT) ICU停留ID
+  - CHARTTIME (TIMESTAMP(0))  [⏱️ 时间列: 记录时间]
+  - ITEMID (INT) 项目ID
+  - AMOUNT (DOUBLE PRECISION) 数量
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'SUBJECT_ID': 14458, 'HADM_ID': 107873, 'ICUSTAY_ID': 266333, 'CHARTTIME': '2104-09-15 16:00:00', 'ITEMID': 30090, 'AMOUNT': 10.0}
+  {'ROW_ID': 1, 'SUBJECT_ID': 14458, 'HADM_ID': 107873, 'ICUSTAY_ID': 266333, 'CHARTTIME': '2104-09-16 11:00:00', 'ITEMID': 30056, 'AMOUNT': 250.0}
+
+========================================
+表名: LABEVENTS
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - SUBJECT_ID (INT) 患者ID
+  - HADM_ID (INT) 住院ID
+  - ITEMID (INT) 项目ID
+  - CHARTTIME (TIMESTAMP(0))  [⏱️ 时间列: 记录时间]
+  - VALUENUM (DOUBLE PRECISION) 数值结果
+  - VALUEUOM (VARCHAR(20)) 结果单位
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'SUBJECT_ID': 138, 'HADM_ID': 108120, 'ITEMID': 51275, 'CHARTTIME': '2104-11-06 06:00:00', 'VALUENUM': 46.9, 'VALUEUOM': 'sec'}
+  {'ROW_ID': 1, 'SUBJECT_ID': 138, 'HADM_ID': 108120, 'ITEMID': 51248, 'CHARTTIME': '2104-11-06 06:00:00', 'VALUENUM': 27.9, 'VALUEUOM': 'pg'}
+
+========================================
+表名: MICROBIOLOGYEVENTS
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - SUBJECT_ID (INT) 患者ID
+  - HADM_ID (INT) 住院ID
+  - CHARTTIME (TIMESTAMP(0))  [⏱️ 时间列: 记录时间]
+  - SPEC_TYPE_DESC (VARCHAR(100)) 样本类型
+  - ORG_NAME (VARCHAR(100)) 微生物名称
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'SUBJECT_ID': 162, 'HADM_ID': 195893, 'CHARTTIME': '2104-04-03 13:50:00', 'SPEC_TYPE_DESC': 'blood culture', 'ORG_NAME': None}
+  {'ROW_ID': 1, 'SUBJECT_ID': 162, 'HADM_ID': 195893, 'CHARTTIME': '2104-04-05 08:15:00', 'SPEC_TYPE_DESC': 'fluid,other', 'ORG_NAME': 'escherichia coli'}
+
+========================================
+表名: OUTPUTEVENTS
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - SUBJECT_ID (INT) 患者ID
+  - HADM_ID (INT) 住院ID
+  - ICUSTAY_ID (INT) ICU停留ID
+  - CHARTTIME (TIMESTAMP(0))  [⏱️ 时间列: 记录时间]
+  - ITEMID (INT) 项目ID
+  - VALUE (DOUBLE PRECISION) 数值
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'SUBJECT_ID': 14458, 'HADM_ID': 107873, 'ICUSTAY_ID': 266333, 'CHARTTIME': '2104-09-14 21:00:00', 'ITEMID': 40055, 'VALUE': 100.0}
+  {'ROW_ID': 1, 'SUBJECT_ID': 14458, 'HADM_ID': 107873, 'ICUSTAY_ID': 266333, 'CHARTTIME': '2104-09-14 23:30:00', 'ITEMID': 226559, 'VALUE': 500.0}
+
+========================================
+表名: PATIENTS
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - SUBJECT_ID (INT) 患者ID
+  - GENDER (VARCHAR(5)) 性别
+  - DOB (TIMESTAMP(0))  [⏱️ 时间列: 出生日期]
+  - DOD (TIMESTAMP(0))  [⏱️ 时间列: 死亡日期]
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'SUBJECT_ID': 269, 'GENDER': 'm', 'DOB': '2060-10-16 00:00:00', 'DOD': None}
+  {'ROW_ID': 1, 'SUBJECT_ID': 702, 'GENDER': 'm', 'DOB': '2046-08-12 00:00:00', 'DOD': None}
+
+========================================
+表名: PRESCRIPTIONS
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - SUBJECT_ID (INT) 患者ID
+  - HADM_ID (INT) 住院ID
+  - STARTDATE (TIMESTAMP(0))  [⏱️ 时间列: 开始日期]
+  - ENDDATE (TIMESTAMP(0))  [⏱️ 时间列: 结束日期]
+  - DRUG (VARCHAR(100)) 药物名称
+  - DOSE_VAL_RX (VARCHAR(120)) 处方剂量
+  - DOSE_UNIT_RX (VARCHAR(120)) 剂量单位
+  - ROUTE (VARCHAR(120)) 给药途径
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'SUBJECT_ID': 138, 'HADM_ID': 108120, 'STARTDATE': '2104-11-06 00:00:00', 'ENDDATE': '2104-11-07 00:00:00', 'DRUG': 'atenolol', 'DOSE_VAL_RX': '25.0', 'DOSE_UNIT_RX': 'mg', 'ROUTE': 'ng'}
+  {'ROW_ID': 1, 'SUBJECT_ID': 138, 'HADM_ID': 108120, 'STARTDATE': '2104-11-06 00:00:00', 'ENDDATE': '2104-11-07 00:00:00', 'DRUG': 'clopidogrel bisulfate', 'DOSE_VAL_RX': '75.0', 'DOSE_UNIT_RX': 'mg', 'ROUTE': 'po'}
+
+========================================
+表名: PROCEDURES_ICD
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - SUBJECT_ID (INT) 患者ID
+  - HADM_ID (INT) 住院ID
+  - ICD9_CODE (VARCHAR(10)) ICD-9编码
+  - CHARTTIME (TIMESTAMP(0))  [⏱️ 时间列: 记录时间]
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'SUBJECT_ID': 28600, 'HADM_ID': 189217, 'ICD9_CODE': '9671', 'CHARTTIME': '2105-06-23 12:54:00'}
+  {'ROW_ID': 1, 'SUBJECT_ID': 28600, 'HADM_ID': 189217, 'ICD9_CODE': '9396', 'CHARTTIME': '2105-06-23 12:54:00'}
+
+========================================
+表名: TRANSFERS
+========================================
+列：
+  - ROW_ID (INT) 行ID
+  - SUBJECT_ID (INT) 患者ID
+  - HADM_ID (INT) 住院ID
+  - ICUSTAY_ID (INT) ICU停留ID
+  - EVENTTYPE (VARCHAR(20)) 事件类型
+  - CAREUNIT (VARCHAR(20)) 护理单元
+  - WARDID (SMALLINT) 病房ID
+  - INTIME (TIMESTAMP(0))  [⏱️ 时间列: 进入时间]
+  - OUTTIME (TIMESTAMP(0))  [⏱️ 时间列: 离开时间]
+
+示例数据（前2行）：
+  {'ROW_ID': 0, 'SUBJECT_ID': 162, 'HADM_ID': 195893, 'ICUSTAY_ID': 284604, 'EVENTTYPE': 'admit', 'CAREUNIT': 'ccu', 'WARDID': 57, 'INTIME': '2104-04-03 14:40:00', 'OUTTIME': '2104-04-04 22:48:00'}
+  {'ROW_ID': 1, 'SUBJECT_ID': 162, 'HADM_ID': 195893, 'ICUSTAY_ID': None, 'EVENTTYPE': 'transfer', 'CAREUNIT': None, 'WARDID': 48, 'INTIME': '2104-04-04 22:48:00', 'OUTTIME': '2104-04-06 13:48:00'}
+

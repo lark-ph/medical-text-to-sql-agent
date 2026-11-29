@@ -1,0 +1,485 @@
+﻿question_id,db_id,prompt_type,correct,generated_sql
+7677fa603b90458501ba26f1,mimic_iii,A,False,
+7677fa603b90458501ba26f1,mimic_iii,B,False,
+7677fa603b90458501ba26f1,mimic_iii,C,False,
+7677fa603b90458501ba26f1,mimic_iii,D,False,
+9a7092ebe4be1be9c5a7adac,mimic_iii,A,False,"SELECT SUM(cost) AS total_cost
+FROM cost
+WHERE event_type = 'ICDProcedure'
+  AND event_id IN (
+    SELECT p.row_id
+    FROM procedures_icd p
+    JOIN d_icd_procedures d ON p.icd9_code = d.icd9_code
+    WHERE LOWER(d.long_title) LIKE '%oth transureth prostatec%'
+  );"
+9a7092ebe4be1be9c5a7adac,mimic_iii,B,True,"SELECT SUM(c.cost) AS total_cost
+FROM cost c
+JOIN procedures_icd p ON c.event_id = p.row_id AND c.event_type = 'procedures_icd'
+JOIN d_icd_procedures d ON p.icd9_code = d.icd9_code
+WHERE LOWER(d.short_title) LIKE '%oth%transureth%prostatec%' OR LOWER(d.long_title) LIKE '%oth%transureth%prostatec%';"
+9a7092ebe4be1be9c5a7adac,mimic_iii,C,False,
+9a7092ebe4be1be9c5a7adac,mimic_iii,D,True,"SELECT cost.cost FROM cost 
+INNER JOIN procedures_icd ON cost.event_id = procedures_icd.row_id AND cost.event_type = 'procedures_icd' 
+INNER JOIN d_icd_procedures ON procedures_icd.icd9_code = d_icd_procedures.icd9_code 
+WHERE LOWER(d_icd_procedures.short_title) = 'oth transureth prostatec';"
+b3e2e3b566d8b47effa8d33a,mimic_iii,A,True,"SELECT DATE(charttime) AS day, AVG(valuenum) AS avg_sao2
+FROM chartevents
+WHERE subject_id = 21134
+  AND itemid IN (SELECT itemid FROM d_items WHERE LOWER(label) LIKE '%sao2%' AND linksto = 'chartevents')
+  AND valuenum IS NOT NULL
+GROUP BY day
+ORDER BY day"
+b3e2e3b566d8b47effa8d33a,mimic_iii,B,False,
+b3e2e3b566d8b47effa8d33a,mimic_iii,C,True,"SELECT date(c.charttime) AS day, AVG(c.valuenum) AS avg_sao2
+FROM chartevents c
+JOIN d_items di ON c.itemid = di.itemid
+WHERE c.subject_id = 21134
+  AND (LOWER(di.label) LIKE '%sao2%' OR LOWER(di.label) LIKE '%spo2%')
+  AND di.linksto = 'chartevents'
+GROUP BY date(c.charttime)
+ORDER BY day;"
+b3e2e3b566d8b47effa8d33a,mimic_iii,D,False,"SELECT DATE(c.charttime) AS day, AVG(c.valuenum) AS avg_sao2
+FROM chartevents c
+JOIN d_items d ON c.itemid = d.itemid AND d.linksto = 'chartevents'
+WHERE c.subject_id = 21134
+  AND LOWER(d.label) LIKE '%oxygen saturation%'
+  AND c.valuenum IS NOT NULL
+GROUP BY DATE(c.charttime)
+ORDER BY day;"
+1fbeb4050a53bd6ed310644a,mimic_iii,A,False,"SELECT DISTINCT d.ICD9_CODE, d.LONG_TITLE
+FROM DIAGNOSES_ICD di
+JOIN D_ICD_DIAGNOSES d ON di.ICD9_CODE = d.ICD9_CODE
+WHERE di.SUBJECT_ID = 70950;"
+1fbeb4050a53bd6ed310644a,mimic_iii,B,False,"SELECT di.icd9_code, d.long_title
+FROM diagnoses_icd di
+JOIN d_icd_diagnoses d ON di.icd9_code = d.icd9_code
+WHERE di.subject_id = 70950;"
+1fbeb4050a53bd6ed310644a,mimic_iii,C,True,SELECT COUNT(*) > 0 FROM diagnoses_icd WHERE subject_id = 70950;
+1fbeb4050a53bd6ed310644a,mimic_iii,D,False,"SELECT DISTINCT d.icd9_code, dd.long_title
+FROM diagnoses_icd d
+JOIN d_icd_diagnoses dd ON d.icd9_code = dd.icd9_code
+WHERE d.subject_id = 70950;"
+7ad7782bfb1903c7c53273fc,mimic_iii,A,True,"SELECT EXISTS (
+    SELECT 1
+    FROM PROCEDURES_ICD p
+    JOIN D_ICD_PROCEDURES d ON p.ICD9_CODE = d.ICD9_CODE
+    WHERE p.SUBJECT_ID = 702
+      AND (LOWER(d.LONG_TITLE) LIKE '%umbilical vein catheterization%'
+           OR LOWER(d.SHORT_TITLE) LIKE '%umbilical vein catheterization%')
+);"
+7ad7782bfb1903c7c53273fc,mimic_iii,B,True,SELECT EXISTS(SELECT 1 FROM PROCEDURES_ICD p JOIN D_ICD_PROCEDURES d ON p.ICD9_CODE = d.ICD9_CODE WHERE p.SUBJECT_ID = 702 AND LOWER(d.LONG_TITLE) LIKE '%umbilical vein catheterization%') AS underwent;
+7ad7782bfb1903c7c53273fc,mimic_iii,C,True,"SELECT COUNT(*) > 0 AS underwent_procedure
+FROM procedures_icd pi
+JOIN d_icd_procedures dip ON pi.icd9_code = dip.icd9_code
+WHERE pi.subject_id = 702
+  AND LOWER(dip.long_title) LIKE '%umbilical vein catheterization%';"
+7ad7782bfb1903c7c53273fc,mimic_iii,D,True,SELECT COUNT(*) FROM procedures_icd WHERE subject_id = 702 AND icd9_code IN (SELECT icd9_code FROM d_icd_procedures WHERE LOWER(long_title) LIKE '%umbilical vein catheterization%');
+2182c08dda3810591cff4a4c,mimic_iii,A,False,
+2182c08dda3810591cff4a4c,mimic_iii,B,False,"SELECT DISTINCT d.LONG_TITLE, d.SHORT_TITLE, c.COST
+FROM COST c
+JOIN DIAGNOSES_ICD di ON c.EVENT_ID = di.ROW_ID AND c.EVENT_TYPE = 'diagnoses_icd'
+JOIN D_ICD_DIAGNOSES d ON di.ICD9_CODE = d.ICD9_CODE
+WHERE (LOWER(d.LONG_TITLE) LIKE '%stomach function dis nec necrosis%' OR LOWER(d.SHORT_TITLE) LIKE '%stomach function dis nec necrosis%')"
+2182c08dda3810591cff4a4c,mimic_iii,C,False,
+2182c08dda3810591cff4a4c,mimic_iii,D,False,
+c87ed2b16b207de8d4c3e97f,mimic_iii,A,False,
+c87ed2b16b207de8d4c3e97f,mimic_iii,B,False,
+c87ed2b16b207de8d4c3e97f,mimic_iii,C,True,SELECT c.cost FROM cost c JOIN prescriptions p ON c.event_id = p.row_id AND c.event_type = 'prescriptions' WHERE LOWER(p.drug) LIKE '%docusate sodium%' LIMIT 1;
+c87ed2b16b207de8d4c3e97f,mimic_iii,D,False,
+3fad05a99cd9cb2cef934ceb,mimic_iii,A,False,"SELECT c.COST
+FROM prescriptions p
+JOIN cost c ON p.hadm_id = c.hadm_id AND c.event_type = 'PRESCRIPTIONS' AND p.row_id = c.event_id
+WHERE LOWER(p.drug) LIKE '%phenytoin infatab%';"
+3fad05a99cd9cb2cef934ceb,mimic_iii,B,False,SELECT * FROM PRESCRIPTIONS WHERE DRUG = 'phenytoin infatab';
+3fad05a99cd9cb2cef934ceb,mimic_iii,C,True,"SELECT c.cost
+FROM cost c
+INNER JOIN prescriptions p ON c.event_id = p.row_id AND c.event_type = 'prescriptions'
+WHERE LOWER(p.drug) = 'phenytoin infatab';"
+3fad05a99cd9cb2cef934ceb,mimic_iii,D,False,
+a1ff827edcad6fbad0801185,mimic_iii,A,False,"SELECT AVG(total_cost) AS avg_total_cost
+FROM (
+  SELECT c.HADM_ID, SUM(c.COST) AS total_cost
+  FROM COST c
+  WHERE c.HADM_ID IN (
+    SELECT DISTINCT d.HADM_ID
+    FROM DIAGNOSES_ICD d
+    JOIN D_ICD_DIAGNOSES i ON d.ICD9_CODE = i.ICD9_CODE
+    WHERE LOWER(i.LONG_TITLE) LIKE '%malignant%neo%larynx%nec%'
+  )
+  GROUP BY c.HADM_ID
+);"
+a1ff827edcad6fbad0801185,mimic_iii,B,False,
+a1ff827edcad6fbad0801185,mimic_iii,C,False,"SELECT AVG(total_cost) AS avg_total_cost
+FROM (
+    SELECT c.hadm_id, SUM(c.cost) AS total_cost
+    FROM cost c
+    WHERE c.hadm_id IN (
+        SELECT DISTINCT d.hadm_id
+        FROM diagnoses_icd d
+        JOIN d_icd_diagnoses di ON d.icd9_code = di.icd9_code
+        WHERE LOWER(di.long_title) LIKE '%malignant%'
+    )
+) AS subq"
+a1ff827edcad6fbad0801185,mimic_iii,D,False,SELECT AVG(total_cost) FROM (SELECT SUM(cost) AS total_cost FROM cost WHERE hadm_id IN (SELECT DISTINCT hadm_id FROM
+a7d7eed1b044203556bb590e,mimic_iii,A,False,
+a7d7eed1b044203556bb590e,mimic_iii,B,False,"SELECT AVG(c.cost) AS average_cost
+FROM cost c
+JOIN procedures_icd p ON c.event_id = p.row_id AND c.event_type = 'procedures_icd'
+JOIN d_icd_procedures d ON p.icd9_code = d.icd9_code
+WHERE LOWER(d.long_title) LIKE '%hepatic lobectomy%';"
+a7d7eed1b044203556bb590e,mimic_iii,C,False,
+a7d7eed1b044203556bb590e,mimic_iii,D,False,
+2fa572f848c9ef1ae8677395,mimic_iii,A,False,"SELECT d.label
+FROM labevents l
+JOIN d_labitems d ON l.itemid = d.itemid
+WHERE l.subject_id = 9338
+  AND strftime('%m', l.charttime) = '01'
+  AND strftime('%Y', l.charttime) = strftime('%Y', datetime(current_time, '-1 year'))
+ORDER BY l.charttime ASC
+LIMIT 1;"
+2fa572f848c9ef1ae8677395,mimic_iii,B,False,"SELECT d.label
+FROM labevents l
+JOIN d_labitems d ON l.itemid = d.itemid
+WHERE l.subject_id = 9338
+  AND strftime('%Y', l.charttime) = strftime('%Y', datetime('now', '-1 year'))
+  AND strftime('%m', l.charttime) = '01'
+ORDER BY l.charttime ASC
+LIMIT 1;"
+2fa572f848c9ef1ae8677395,mimic_iii,C,False,"SELECT di.label AS lab_test_name
+FROM labevents l
+JOIN d_labitems di ON l.itemid = di.itemid
+WHERE l.subject_id = 9338
+  AND strftime('%m', l.charttime) = '01'
+  AND strftime('%Y', l.charttime) = strftime('%Y', datetime(current_time, '-1 year'))
+ORDER BY l.charttime ASC
+LIMIT 1;"
+2fa572f848c9ef1ae8677395,mimic_iii,D,False,"SELECT d_labitems.label
+FROM labevents
+JOIN d_labitems ON labevents.itemid = d_labitems.itemid
+WHERE labevents.subject_id = 9338
+AND strftime('%m', labevents.charttime) = '01'
+AND strftime('%Y', labevents.charttime) = strftime('%Y', datetime(current_time, '-1 year'))
+ORDER BY labevents.charttime ASC
+LIMIT 1;"
+76364d6f1c7976ff83aa93ba,mimic_iii,A,False,
+76364d6f1c7976ff83aa93ba,mimic_iii,B,False,
+76364d6f1c7976ff83aa93ba,mimic_iii,C,False,
+76364d6f1c7976ff83aa93ba,mimic_iii,D,False,
+8f4cb28b31495a32a21695a5,mimic_iii,A,True,"SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END AS result FROM labevents WHERE subject_id = 162 AND itemid IN (SELECT itemid FROM d_labitems WHERE LOWER(label) LIKE '%po2%') AND strftime('%m', charttime) = '04' AND strftime('%Y', charttime) = strftime('%Y', datetime('now', '-1 year'));"
+8f4cb28b31495a32a21695a5,mimic_iii,B,True,"SELECT EXISTS (
+    SELECT 1
+    FROM labevents l
+    JOIN d_labitems d ON l.itemid = d.itemid
+    WHERE l.subject_id = 162
+      AND LOWER(d.label) LIKE '%po2%'
+      AND strftime('%m', l.charttime) = '04'
+      AND strftime('%Y', l.charttime) = strftime('%Y', datetime('now', '-1 year'))
+) AS had_po2_test;"
+8f4cb28b31495a32a21695a5,mimic_iii,C,True,"SELECT COUNT(*) > 0
+FROM labevents l
+JOIN d_labitems di ON l.itemid = di.itemid
+WHERE l.subject_id = 162
+  AND LOWER(di.label) LIKE '%po2%'
+  AND strftime('%m', l.charttime) = '04'
+  AND strftime('%Y', l.charttime) = strftime('%Y', datetime(current_time, '-1 year'));"
+8f4cb28b31495a32a21695a5,mimic_iii,D,False,"SELECT CASE WHEN EXISTS (SELECT 1 FROM labevents JOIN d_labitems ON labevents.itemid = d_labitems.itemid WHERE labevents.subject_id = 162 AND LOWER(d_labitems.label) LIKE '%po2%' AND strftime('%m', labevents.charttime) = '04' AND strftime('%Y', labevents.charttime) = strftime('%Y', datetime('now', '-1 year'))) THEN 'Yes' ELSE 'No' END;"
+d487fdcbc04927e9be2b5648,mimic_iii,A,False,"SELECT 1 FROM ADMISSIONS WHERE SUBJECT_ID = 18677 AND LOWER(ADMISSION_TYPE) LIKE '%emergency%' AND strftime('%Y', ADMITTIME) = strftime('%Y', datetime('now', '-1 year')) LIMIT 1;"
+d487fdcbc04927e9be2b5648,mimic_iii,B,True,"SELECT EXISTS (
+  SELECT 1 FROM admissions
+  WHERE subject_id = 18677
+    AND admission_type = 'emergency'
+    AND strftime('%Y', admittime) = strftime('%Y', datetime(current_time, '-1 year'))
+);"
+d487fdcbc04927e9be2b5648,mimic_iii,C,True,"SELECT COUNT(*) > 0
+FROM admissions
+WHERE subject_id = 18677
+  AND LOWER(admission_location) LIKE '%emergency room%'
+  AND strftime('%Y', admittime) = strftime('%Y', datetime(current_time, '-1 year'));"
+d487fdcbc04927e9be2b5648,mimic_iii,D,True,"SELECT COUNT(*) > 0 AS admitted_last_year FROM ADMISSIONS WHERE SUBJECT_ID = 18677 AND ADMISSION_TYPE = 'EMERGENCY' AND strftime('%Y', ADMITTIME) = strftime('%Y', datetime(current_time, '-1 year'));"
+850b090cbff6d895c25ca8fa,mimic_iii,A,False,
+850b090cbff6d895c25ca8fa,mimic_iii,B,False,
+850b090cbff6d895c25ca8fa,mimic_iii,C,False,
+850b090cbff6d895c25ca8fa,mimic_iii,D,False,
+85ccef91376d64f633b3a3b7,mimic_iii,A,True,"SELECT SUM(VALUE) AS total_urine_out_foley
+FROM OUTPUTEVENTS
+WHERE ICUSTAY_ID = (
+  SELECT ICUSTAY_ID FROM ICUSTAYS WHERE SUBJECT_ID = 97358 ORDER BY INTIME ASC LIMIT 1
+)
+AND ITEMID IN (
+  SELECT ITEMID FROM D_ITEMS WHERE LOWER(LABEL) LIKE '%urine%out%foley%' AND LINKSTO = 'outputevents'
+);"
+85ccef91376d64f633b3a3b7,mimic_iii,B,True,"SELECT SUM(oe.VALUE) AS total_urine_output
+FROM OUTPUTEVENTS oe
+JOIN ICUSTAYS icu ON oe.ICUSTAY_ID = icu.ICUSTAY_ID
+WHERE oe.SUBJECT_ID = 97358
+  AND oe.ITEMID IN (
+    SELECT ITEMID FROM D_ITEMS
+    WHERE LOWER(LABEL) LIKE '%urine%' 
+      AND LOWER(LABEL) LIKE '%foley%'
+      AND LINKSTO = 'outputevents'
+  )
+  AND icu.ICUSTAY_ID = (
+    SELECT ICUSTAY_ID FROM ICUSTAYS 
+    WHERE SUBJECT_ID = 97358 
+    ORDER BY INTIME ASC LIMIT 1
+  );"
+85ccef91376d64f633b3a3b7,mimic_iii,C,True,"SELECT SUM(o.value) AS total_urine_out_foley
+FROM outputevents o
+JOIN d_items di ON o.itemid = di.itemid
+WHERE o.subject_id = 97358
+  AND o.icustay_id = (
+      SELECT icustay_id
+      FROM icustays
+      WHERE subject_id = 97358
+      ORDER BY intime ASC
+      LIMIT 1
+  )
+  AND LOWER(di.label) LIKE '%urine%out%foley%'
+  AND di.linksto = 'outputevents'
+  AND o.value IS NOT NULL;"
+85ccef91376d64f633b3a3b7,mimic_iii,D,False,"SELECT SUM(oe.VALUE) AS total_foley_urine_out
+FROM OUTPUTEVENTS oe
+JOIN (
+  SELECT ICUSTAY_ID
+  FROM ICUSTAYS
+  WHERE SUBJECT_ID = 97358
+  ORDER BY INTIME ASC
+  LIMIT 1
+) first_icu ON oe.ICUSTAY_ID = first_icu.ICUSTAY_ID
+WHERE oe.ITEMID IN (
+  SELECT ITEMID FROM D_ITEMS
+  WHERE LOWER(LABEL) LIKE '%foley%' AND LINKSTO = 'outputevents'
+);"
+8c6b777078b92857946d5d68,mimic_iii,A,False,
+8c6b777078b92857946d5d68,mimic_iii,B,False,
+8c6b777078b92857946d5d68,mimic_iii,C,False,
+8c6b777078b92857946d5d68,mimic_iii,D,False,
+c9c29a742a481dcae6f6e646,mimic_iii,A,False,SELECT DRUG FROM PRESCRIPTIONS WHERE SUBJECT_ID = 75762 AND STARTDATE <= '2101-07-31 23:59:59' ORDER BY STARTDATE DESC LIMIT 1;
+c9c29a742a481dcae6f6e646,mimic_iii,B,False,SELECT drug FROM prescriptions WHERE subject_id = 75762 AND startdate <= '2101-07-31 23:59:59' ORDER BY startdate DESC LIMIT 1;
+c9c29a742a481dcae6f6e646,mimic_iii,C,False,"SELECT DRUG
+FROM prescriptions
+WHERE subject_id = 75762
+  AND startdate <= '2101-07-31 23:59:59'
+ORDER BY startdate DESC
+LIMIT 1;"
+c9c29a742a481dcae6f6e646,mimic_iii,D,False,SELECT drug FROM prescriptions WHERE subject_id = 75762 AND startdate <= '2101-07-31 23:59:59' ORDER BY startdate DESC LIMIT 1;
+8690c1103ff97c8642eac287,mimic_iii,A,False,SELECT COUNT(DISTINCT SUBJECT_ID) FROM MICROBIOLOGYEVENTS WHERE LOWER(SPEC_TYPE_DESC) LIKE '%tissue%' AND CHARTTIME <= '2104-12-31 23:59:59';
+8690c1103ff97c8642eac287,mimic_iii,B,False,"SELECT COUNT(DISTINCT SUBJECT_ID)
+FROM MICROBIOLOGYEVENTS
+WHERE LOWER(SPEC_TYPE_DESC) LIKE '%tissue%'
+  AND CHARTTIME <= '2104-12-31 23:59:59';"
+8690c1103ff97c8642eac287,mimic_iii,C,False,SELECT COUNT(DISTINCT subject_id) FROM microbiologyevents WHERE LOWER(spec_type_desc) LIKE '%tissue%' AND charttime <= '2104-12-31 23:59:59';
+8690c1103ff97c8642eac287,mimic_iii,D,False,SELECT COUNT(DISTINCT SUBJECT_ID) FROM MICROBIOLOGYEVENTS WHERE LOWER(SPEC_TYPE_DESC) LIKE '%tissue%' AND CHARTTIME <= '2104-12-31 23:59:59'
+5f70405c6240967c3b22a772,mimic_iii,A,True,SELECT INSURANCE FROM ADMISSIONS WHERE SUBJECT_ID = 28447 AND DISCHTIME IS NULL;
+5f70405c6240967c3b22a772,mimic_iii,B,True,"SELECT INSURANCE FROM ADMISSIONS WHERE SUBJECT_ID = 28447 ORDER BY CASE WHEN DISCHTIME IS NULL THEN 0 ELSE 1 END, ADMITTIME DESC LIMIT 1;"
+5f70405c6240967c3b22a772,mimic_iii,C,True,SELECT insurance FROM admissions WHERE subject_id = 28447 AND dischtime IS NULL;
+5f70405c6240967c3b22a772,mimic_iii,D,True,SELECT insurance FROM admissions WHERE subject_id = 28447 AND dischtime IS NULL
+dfaa3c70b14a5d68f67fdbfb,eicu,A,False,
+dfaa3c70b14a5d68f67fdbfb,eicu,B,False,
+dfaa3c70b14a5d68f67fdbfb,eicu,C,False,
+dfaa3c70b14a5d68f67fdbfb,eicu,D,False,
+5b8c6a3e563430c701f1cfe6,eicu,A,False,"SELECT SUM(c.cost) AS total_cost
+FROM cost c
+JOIN medication m ON c.eventid = m.medicationid AND c.eventtype = 'medication'
+WHERE LOWER(m.drugname) LIKE '%nitroglycerin%' AND LOWER(m.routeadmin) = 'oral';"
+5b8c6a3e563430c701f1cfe6,eicu,B,False,SELECT SUM(c.cost) FROM cost c JOIN medication m ON c.eventid = m.medicationid AND c.eventtype = 'medication' WHERE LOWER(m.drugname) = 'nitroglycerin - oral';
+5b8c6a3e563430c701f1cfe6,eicu,C,False,SELECT c.cost FROM medication m JOIN patient p ON m.patientunitstayid = p.patientunitstayid JOIN cost c ON p.uniquepid = c.uniquepid AND c.eventtype = 'medication' AND c.eventid = m.medicationid WHERE LOWER(m.drugname) = 'nitroglycerin - oral';
+5b8c6a3e563430c701f1cfe6,eicu,D,False,SELECT cost.cost FROM cost JOIN medication ON cost.eventid = medication.medicationid WHERE cost.eventtype = 'medication' AND LOWER(medication.drugname) LIKE '%nitroglycerin%' AND LOWER(medication.routeadmin) = 'oral'
+c41b609534f93ce729783e9f,eicu,A,False,SELECT DISTINCT routeadmin FROM medication WHERE drugname = 'Propofol 1000 mg/100 ml (PMX)';
+c41b609534f93ce729783e9f,eicu,B,True,SELECT DISTINCT routeadmin FROM medication WHERE LOWER(drugname) LIKE '%propofol%' AND LOWER(drugname) LIKE '%pmx%'
+c41b609534f93ce729783e9f,eicu,C,True,"SELECT DISTINCT routeadmin
+FROM medication
+WHERE LOWER(drugname) LIKE '%propofol 1000 mg/100 ml (pmx)%';"
+c41b609534f93ce729783e9f,eicu,D,True,SELECT DISTINCT routeadmin FROM medication WHERE LOWER(drugname) LIKE '%propofol 1000 mg/100 ml (pmx)%';
+a71d667e5c43aba85d5db478,eicu,A,False,
+a71d667e5c43aba85d5db478,eicu,B,False,
+a71d667e5c43aba85d5db478,eicu,C,False,
+a71d667e5c43aba85d5db478,eicu,D,False,
+8a1e28d76f0023934189e600,eicu,A,False,
+8a1e28d76f0023934189e600,eicu,B,False,
+8a1e28d76f0023934189e600,eicu,C,False,
+8a1e28d76f0023934189e600,eicu,D,False,
+5a527bfa0c589c985919acb7,eicu,A,False,SELECT SUM(cost) FROM cost WHERE uniquepid IN (SELECT DISTINCT p.uniquepid FROM diagnosis d JOIN patient p ON d.patientunitstayid = p.patientunitstayid WHERE LOWER(d.diagnosisname) LIKE '%acute respiratory distress%' AND LOWER(d.diagnosisname) LIKE '%etiology unknown%')
+5a527bfa0c589c985919acb7,eicu,B,False,SELECT SUM(c.cost) FROM diagnosis d JOIN cost c ON c.eventid = d.diagnosisid AND c.eventtype = 'diagnosis' WHERE LOWER(d.diagnosisname) = 'acute respiratory distress - etiology unknown';
+5a527bfa0c589c985919acb7,eicu,C,True,"SELECT c.cost
+FROM cost c
+JOIN diagnosis d ON c.eventid = d.diagnosisid AND c.eventtype = 'diagnosis'
+WHERE d.diagnosisname = 'acute respiratory distress - etiology unknown';"
+5a527bfa0c589c985919acb7,eicu,D,True,"SELECT c.cost
+FROM cost c
+JOIN patient p ON c.uniquepid = p.uniquepid
+JOIN diagnosis d ON p.patientunitstayid = d.patientunitstayid AND c.eventid = d.diagnosisid
+WHERE d.diagnosisname = 'acute respiratory distress - etiology unknown' AND c.eventtype = 'diagnosis'"
+a99aaafa1115cce40d46732f,eicu,A,False,
+a99aaafa1115cce40d46732f,eicu,B,False,
+a99aaafa1115cce40d46732f,eicu,C,False,
+a99aaafa1115cce40d46732f,eicu,D,False,
+0993808d04fa9f306dadebb8,eicu,A,False,
+0993808d04fa9f306dadebb8,eicu,B,False,
+0993808d04fa9f306dadebb8,eicu,C,False,
+0993808d04fa9f306dadebb8,eicu,D,False,
+3f159d07557a0d68b749ee1d,eicu,A,False,"SELECT c.cost 
+FROM cost c 
+JOIN medication m ON c.eventid = m.medicationid AND c.eventtype = 'medication' 
+WHERE LOWER(m.drugname) = 'bicarbonate - sodium bicarbonate' 
+LIMIT 1;"
+3f159d07557a0d68b749ee1d,eicu,B,False,SELECT cost FROM cost WHERE eventtype = 'medication' AND eventid IN (SELECT medicationid FROM medication WHERE LOWER(drugname) LIKE '%bicarbonate%');
+3f159d07557a0d68b749ee1d,eicu,C,False,"SELECT c.cost FROM cost c
+JOIN medication m ON c.eventid = m.medicationid
+WHERE LOWER(m.drugname) = 'bicarbonate - sodium bicarbonate' AND c.eventtype = 'medication';"
+3f159d07557a0d68b749ee1d,eicu,D,False,SELECT cost FROM cost WHERE eventtype = 'medication' AND eventid IN (SELECT medicationid FROM medication WHERE LOWER(drugname) = 'bicarbonate - sodium bicarbonate') LIMIT 1;
+46caf4921871a8dc8c715bd6,eicu,A,False,
+46caf4921871a8dc8c715bd6,eicu,B,False,
+46caf4921871a8dc8c715bd6,eicu,C,False,
+46caf4921871a8dc8c715bd6,eicu,D,False,
+79173fbe2bf94f7ff9ef0e91,eicu,A,False,"SELECT allergyname FROM allergy WHERE patientunitstayid IN (SELECT patientunitstayid FROM patient WHERE uniquepid = '006-36108') AND strftime('%Y-%m', allergytime) = strftime('%Y-%m', datetime(current_time, '-1 month'));"
+79173fbe2bf94f7ff9ef0e91,eicu,B,False,"SELECT a.allergyname
+FROM allergy a
+JOIN patient p ON a.patientunitstayid = p.patientunitstayid
+WHERE p.uniquepid = '006-36108'
+AND strftime('%Y-%m', a.allergytime) = strftime('%Y-%m', datetime(current_time, '-1 month'))"
+79173fbe2bf94f7ff9ef0e91,eicu,C,False,"SELECT DISTINCT a.allergyname 
+FROM allergy a 
+JOIN patient p ON a.patientunitstayid = p.patientunitstayid 
+WHERE p.uniquepid = '006-36108' 
+  AND strftime('%Y-%m', a.allergytime) = strftime('%Y-%m', datetime(current_time, '-1 month'));"
+79173fbe2bf94f7ff9ef0e91,eicu,D,False,"SELECT a.allergyname FROM allergy a JOIN patient p ON a.patientunitstayid = p.patientunitstayid WHERE p.uniquepid = '006-36108' AND strftime('%Y-%m', a.allergytime) = strftime('%Y-%m', datetime(current_time, '-1 month'))"
+6f8579c5e478204eeebd112d,eicu,A,False,
+6f8579c5e478204eeebd112d,eicu,B,False,
+6f8579c5e478204eeebd112d,eicu,C,False,
+6f8579c5e478204eeebd112d,eicu,D,False,
+ad674521296fe07f69463af8,eicu,A,True,SELECT EXISTS (SELECT 1 FROM lab WHERE patientunitstayid IN (SELECT patientunitstayid FROM patient WHERE patienthealthsystemstayid = (SELECT patienthealthsystemstayid FROM patient WHERE uniquepid = '028-42654' ORDER BY hospitaladmittime ASC LIMIT 1))) AS underwent_lab;
+ad674521296fe07f69463af8,eicu,B,True,SELECT EXISTS (SELECT 1 FROM lab WHERE patientunitstayid IN (SELECT patientunitstayid FROM patient WHERE uniquepid = '028-42654' AND patienthealthsystemstayid = (SELECT patienthealthsystemstayid FROM patient WHERE uniquepid = '028-42654' ORDER BY hospitaladmittime ASC LIMIT 1))) AS underwent_lab_tests;
+ad674521296fe07f69463af8,eicu,C,True,"SELECT COUNT(*) > 0 AS underwent_lab_tests
+FROM lab
+WHERE patientunitstayid IN (
+    SELECT patientunitstayid
+    FROM patient
+    WHERE uniquepid = '028-42654'
+      AND patienthealthsystemstayid = (
+          SELECT patienthealthsystemstayid
+          FROM patient
+          WHERE uniquepid = '028-42654'
+          ORDER BY hospitaladmittime ASC
+          LIMIT 1
+      )
+);"
+ad674521296fe07f69463af8,eicu,D,True,"SELECT EXISTS (
+  SELECT 1 FROM lab 
+  WHERE patientunitstayid IN (
+    SELECT patientunitstayid FROM patient 
+    WHERE patienthealthsystemstayid = (
+      SELECT patienthealthsystemstayid 
+      FROM patient 
+      WHERE uniquepid = '028-42654' 
+      ORDER BY hospitaladmittime ASC 
+      LIMIT 1
+    )
+  )
+) AS has_lab;"
+3c0ae3a4d2933d4bbd05a194,eicu,A,False,
+3c0ae3a4d2933d4bbd05a194,eicu,B,False,
+3c0ae3a4d2933d4bbd05a194,eicu,C,False,
+3c0ae3a4d2933d4bbd05a194,eicu,D,False,
+9cab3ee2eb66dd47f84816a3,eicu,A,False,
+9cab3ee2eb66dd47f84816a3,eicu,B,False,SELECT intakeoutputtime FROM intakeoutput WHERE patientunitstayid IN (SELECT patientunitstayid FROM patient WHERE uniquepid = '027-149724' AND unitdischargetime IS NULL) AND LOWER(celllabel) LIKE '%intake%' ORDER BY intakeoutputtime DESC LIMIT 1;
+9cab3ee2eb66dd47f84816a3,eicu,C,False,"SELECT intakeoutputtime
+FROM intakeoutput
+WHERE patientunitstayid = (
+    SELECT patientunitstayid
+    FROM patient
+    WHERE patienthealthsystemstayid = '027-149724'
+    ORDER BY hospitaladmitoffset DESC
+    LIMIT 1
+)
+ORDER BY intakeoutputtime DESC
+LIMIT 1;"
+9cab3ee2eb66dd47f84816a3,eicu,D,False,
+c532215aee72d4520c046f37,eicu,A,True,"SELECT SUM(cellvaluenumeric) AS total_stool
+FROM intakeoutput
+WHERE patientunitstayid IN (
+    SELECT patientunitstayid FROM patient WHERE uniquepid = '006-1629'
+)
+AND date(intakeoutputtime) = '2105-09-11'
+AND LOWER(celllabel) LIKE '%stool%';"
+c532215aee72d4520c046f37,eicu,B,True,SELECT SUM(cellvaluenumeric) FROM intakeoutput WHERE patientunitstayid IN (SELECT patientunitstayid FROM patient WHERE uniquepid = '006-1629') AND LOWER(celllabel) LIKE '%stool%' AND date(intakeoutputtime) = '2105-09-11';
+c532215aee72d4520c046f37,eicu,C,True,"SELECT SUM(io.cellvaluenumeric) AS total_stool
+FROM intakeoutput io
+JOIN patient p ON io.patientunitstayid = p.patientunitstayid
+WHERE p.uniquepid = '006-1629'
+  AND LOWER(io.celllabel) LIKE '%stool%'
+  AND date(io.intakeoutputtime) = '2105-09-11';"
+c532215aee72d4520c046f37,eicu,D,True,"SELECT SUM(cellvaluenumeric) AS total_stool
+FROM intakeoutput
+WHERE patientunitstayid IN (
+    SELECT patientunitstayid FROM patient WHERE uniquepid = '006-1629'
+)
+AND LOWER(celllabel) LIKE '%stool%'
+AND strftime('%Y-%m-%d', intakeoutputtime) = '2105-09-11';"
+6af433a603070e79ae15385a,eicu,A,False,"SELECT l.labname
+FROM lab l
+JOIN patient p ON l.patientunitstayid = p.patientunitstayid
+WHERE p.uniquepid = '006-36108'
+  AND strftime('%m', l.labresulttime) = '12'
+  AND strftime('%Y', l.labresulttime) = strftime('%Y', current_time)
+  AND l.labresulttime = (
+    SELECT MAX(l2.labresulttime)
+    FROM lab l2
+    JOIN patient p2 ON l2.patientunitstayid = p2.patientunitstayid
+    WHERE p2.uniquepid = '006-36108'
+      AND strftime('%m', l2.labresulttime) = '12'
+      AND strftime('%Y', l2.labresulttime) = strftime('%Y', current_time)
+  );"
+6af433a603070e79ae15385a,eicu,B,False,"SELECT labname, labresult, labresulttime 
+FROM lab 
+WHERE patientunitstayid IN (SELECT patientunitstayid FROM patient WHERE uniquepid = '006-36108')
+AND strftime('%m', labresulttime) = '12'
+AND strftime('%Y', labresulttime) = strftime('%Y', current_time)
+ORDER BY labresulttime DESC 
+LIMIT 1"
+6af433a603070e79ae15385a,eicu,C,False,"SELECT labname
+FROM lab
+WHERE patientunitstayid IN (
+    SELECT patientunitstayid FROM patient WHERE uniquepid = '006-36108'
+)
+AND strftime('%m', labresulttime) = '12'
+AND strftime('%Y', labresulttime) = strftime('%Y', current_time)
+ORDER BY labresulttime DESC
+LIMIT 1;"
+6af433a603070e79ae15385a,eicu,D,False,"SELECT labname FROM lab WHERE patientunitstayid IN (SELECT patientunitstayid FROM patient WHERE uniquepid = '006-36108') AND strftime('%m', labresulttime) = '12' AND strftime('%Y', labresulttime) = strftime('%Y', current_time) ORDER BY labresulttime DESC LIMIT 1"
+5291cf4cf0627a04a850d950,eicu,A,False,
+5291cf4cf0627a04a850d950,eicu,B,False,
+5291cf4cf0627a04a850d950,eicu,C,False,
+5291cf4cf0627a04a850d950,eicu,D,False,
+a1903ed02fb73ebb93bfa338,eicu,A,False,"SELECT COUNT(DISTINCT p.uniquepid) AS patient_count
+FROM patient p
+JOIN diagnosis d ON p.patientunitstayid = d.patientunitstayid
+JOIN medication m ON d.patientunitstayid = m.patientunitstayid
+WHERE LOWER(d.diagnosisname) LIKE '%sepsis%'
+  AND LOWER(m.drugname) LIKE '%versed%'
+  AND m.drugstarttime >= d.diagnosistime
+  AND m.drugstarttime <= datetime(d.diagnosistime, '+2 months');"
+a1903ed02fb73ebb93bfa338,eicu,B,False,"SELECT COUNT(DISTINCT m.patientunitstayid) AS num_patients
+FROM diagnosis d
+JOIN medication m ON d.patientunitstayid = m.patientunitstayid
+WHERE LOWER(d.diagnosisname) LIKE '%sepsis%'
+  AND LOWER(m.drugname) LIKE '%versed%'
+  AND m.drugstarttime BETWEEN d.diagnosistime AND datetime(d.diagnosistime, '+2 months');"
+a1903ed02fb73ebb93bfa338,eicu,C,False,"SELECT COUNT(DISTINCT p.uniquepid) AS num_patients
+FROM diagnosis d
+JOIN medication m ON d.patientunitstayid = m.patientunitstayid
+JOIN patient p ON d.patientunitstayid = p.patientunitstayid
+WHERE LOWER(d.diagnosisname) LIKE '%sepsis%'
+  AND LOWER(m.drugname) LIKE '%versed%'
+  AND m.drugstarttime >= d.diagnosistime
+  AND m.drugstarttime <= datetime(d.diagnosistime, '+2 months');"
+a1903ed02fb73ebb93bfa338,eicu,D,False,"SELECT COUNT(DISTINCT d.patientunitstayid)
+FROM diagnosis d
+JOIN medication m ON d.patientunitstayid = m.patientunitstayid
+WHERE LOWER(d.diagnosisname) LIKE '%sepsis%'
+  AND LOWER(m.drugname) LIKE '%versed%'
+  AND m.drugstarttime BETWEEN d.diagnosistime AND datetime(d.diagnosistime, '+2 months');"
+437ab74fd96781dea9f2a010,eicu,A,True,SELECT age FROM patient WHERE uniquepid = '002-56583' ORDER BY hospitaladmittime DESC LIMIT 1;
+437ab74fd96781dea9f2a010,eicu,B,True,SELECT age FROM patient WHERE uniquepid = '002-56583' ORDER BY hospitaladmittime DESC LIMIT 1
+437ab74fd96781dea9f2a010,eicu,C,True,SELECT age FROM patient WHERE uniquepid = '002-56583' ORDER BY hospitaladmittime DESC LIMIT 1;
+437ab74fd96781dea9f2a010,eicu,D,True,SELECT age FROM patient WHERE uniquepid = '002-56583' ORDER BY hospitaladmittime DESC LIMIT 1;

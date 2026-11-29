@@ -1,0 +1,163 @@
+数据库包含 10 张表。
+
+========================================
+表名: allergy
+========================================
+列：
+  - allergyid (INT) 
+  - patientunitstayid (INT) 
+  - drugname (VARCHAR(255)) 
+  - allergyname (VARCHAR(255)) 
+  - allergytime (TIMESTAMP(0)) 
+
+示例数据（前2行）：
+  {'allergyid': 0, 'patientunitstayid': 247710, 'drugname': 'cephalexin', 'allergyname': 'cephalexin', 'allergytime': '2103-01-14 05:30:00'}
+  {'allergyid': 1, 'patientunitstayid': 247710, 'drugname': None, 'allergyname': 'bactrim', 'allergytime': '2103-01-14 05:30:00'}
+
+========================================
+表名: cost
+========================================
+列：
+  - costid (INT) 
+  - uniquepid (VARCHAR(10)) 
+  - patienthealthsystemstayid (INT) 
+  - eventtype (VARCHAR(20)) 事件类型
+  - eventid (INT) 
+  - chargetime (TIMESTAMP(0))  [⏱️ 时间列: 计费时间]
+  - cost (DOUBLE PRECISION) 费用
+
+示例数据（前2行）：
+  {'costid': 0, 'uniquepid': '002-39247', 'patienthealthsystemstayid': 129062, 'eventtype': 'diagnosis', 'eventid': 0, 'chargetime': '2104-04-21 02:17:00', 'cost': 12.02}
+  {'costid': 1, 'uniquepid': '002-39247', 'patienthealthsystemstayid': 129062, 'eventtype': 'diagnosis', 'eventid': 1, 'chargetime': '2104-04-21 02:17:00', 'cost': 10.53}
+
+========================================
+表名: diagnosis
+========================================
+列：
+  - diagnosisid (INT) 
+  - patientunitstayid (INT) 
+  - diagnosisname (VARCHAR(200)) 
+  - diagnosistime (TIMESTAMP(0)) 
+  - icd9code (VARCHAR(100)) 
+
+示例数据（前2行）：
+  {'diagnosisid': 0, 'patientunitstayid': 141340, 'diagnosisname': 'acute respiratory distress', 'diagnosistime': '2104-04-21 02:17:00', 'icd9code': '518.82'}
+  {'diagnosisid': 1, 'patientunitstayid': 141340, 'diagnosisname': 'anemia - anemia of critical illness', 'diagnosistime': '2104-04-21 02:17:00', 'icd9code': '285.9, d64.9'}
+
+========================================
+表名: intakeoutput
+========================================
+列：
+  - intakeoutputid (INT) 
+  - patientunitstayid (INT) 
+  - cellpath (VARCHAR(500)) 
+  - celllabel (VARCHAR(255)) 
+  - cellvaluenumeric (NUMERIC(12,4)) 
+  - intakeoutputtime (TIMESTAMP(0)) 
+
+示例数据（前2行）：
+  {'intakeoutputid': 0, 'patientunitstayid': 192116, 'cellpath': 'flowsheet|flowsheet cell labels|i&o|output (ml)|output amt-chest tube', 'celllabel': 'output amt-chest tube', 'cellvaluenumeric': 50, 'intakeoutputtime': '2101-08-30 14:00:00'}
+  {'intakeoutputid': 1, 'patientunitstayid': 192116, 'cellpath': 'flowsheet|flowsheet cell labels|i&o|intake (ml)|generic intake (ml)|enteral formula volume/bolus amt (ml)', 'celllabel': 'enteral formula volume/bolus amt (ml)', 'cellvaluenumeric': 75, 'intakeoutputtime': '2101-08-28 08:21:00'}
+
+========================================
+表名: lab
+========================================
+列：
+  - labid (INT) 
+  - patientunitstayid (INT) 
+  - labname (VARCHAR(256)) 
+  - labresult (NUMERIC(11,4)) 
+  - labresulttime (TIMESTAMP(0)) 
+
+示例数据（前2行）：
+  {'labid': 0, 'patientunitstayid': 141340, 'labname': '-polys', 'labresult': 68.4, 'labresulttime': '2104-04-20 13:50:00'}
+  {'labid': 1, 'patientunitstayid': 141340, 'labname': 'mpv', 'labresult': 10.9, 'labresulttime': '2104-04-22 11:11:00'}
+
+========================================
+表名: medication
+========================================
+列：
+  - medicationid (INT) 
+  - patientunitstayid (INT) 
+  - drugname (VARCHAR(220)) 
+  - dosage (VARCHAR(60)) 
+  - routeadmin (VARCHAR(120)) 
+  - drugstarttime (TIMESTAMP(0)) 
+  - drugstoptime (TIMESTAMP(0)) 
+
+示例数据（前2行）：
+  {'medicationid': 0, 'patientunitstayid': 141340, 'drugname': 'labetalol', 'dosage': '10 mg', 'routeadmin': 'intravenou', 'drugstarttime': '2104-04-21 14:00:00', 'drugstoptime': '2104-04-23 14:42:00'}
+  {'medicationid': 1, 'patientunitstayid': 141340, 'drugname': 'propofol 1% inj', 'dosage': '5 mcg/kg/min', 'routeadmin': 'iv', 'drugstarttime': '2104-04-19 20:09:00', 'drugstoptime': '2104-04-23 17:07:00'}
+
+========================================
+表名: microlab
+========================================
+列：
+  - microlabid (INT) 
+  - patientunitstayid (INT) 
+  - culturesite (VARCHAR(255)) 
+  - organism (VARCHAR(255)) 
+  - culturetakentime (TIMESTAMP(0)) 
+
+示例数据（前2行）：
+  {'microlabid': 0, 'patientunitstayid': 2572184, 'culturesite': 'urine, catheter specimen', 'organism': 'escherichia coli', 'culturetakentime': '2105-09-04 19:55:00'}
+  {'microlabid': 1, 'patientunitstayid': 2572184, 'culturesite': 'urine, catheter specimen', 'organism': 'escherichia coli', 'culturetakentime': '2105-09-06 19:20:00'}
+
+========================================
+表名: patient
+========================================
+列：
+  - uniquepid (VARCHAR(10)) 
+  - patienthealthsystemstayid (INT) 
+  - patientunitstayid (INT) 
+  - gender (VARCHAR(25)) 性别
+  - age (VARCHAR(10)) 年龄
+  - ethnicity (VARCHAR(50)) 种族
+  - hospitalid (INT) 
+  - wardid (INT) 病房ID
+  - admissionheight (NUMERIC(10,2)) 
+  - admissionweight (NUMERIC(10,2)) 
+  - dischargeweight (NUMERIC(10,2)) 
+  - hospitaladmittime (TIMESTAMP(0)) 
+  - hospitaladmitsource (VARCHAR(30)) 
+  - unitadmittime (TIMESTAMP(0)) 
+  - unitdischargetime (TIMESTAMP(0)) 
+  - hospitaldischargetime (TIMESTAMP(0)) 
+  - hospitaldischargestatus (VARCHAR(10)) 
+
+示例数据（前2行）：
+  {'uniquepid': '002-39247', 'patienthealthsystemstayid': 129062, 'patientunitstayid': 141340, 'gender': 'female', 'age': '80', 'ethnicity': 'caucasian', 'hospitalid': 63, 'wardid': 95, 'admissionheight': 160, 'admissionweight': 70.1, 'dischargeweight': 70.1, 'hospitaladmittime': '2104-04-19 18:16:00', 'hospitaladmitsource': 'operating room', 'unitadmittime': '2104-04-21 00:47:00', 'unitdischargetime': '2104-04-23 23:16:00', 'hospitaldischargetime': '2104-04-24 20:30:00', 'hospitaldischargestatus': 'alive'}
+  {'uniquepid': '002-31956', 'patienthealthsystemstayid': 130837, 'patientunitstayid': 143638, 'gender': 'female', 'age': '63', 'ethnicity': 'caucasian', 'hospitalid': 73, 'wardid': 93, 'admissionheight': 154.9, 'admissionweight': 46.81, 'dischargeweight': 51.8, 'hospitaladmittime': '2105-03-03 20:17:00', 'hospitaladmitsource': 'floor', 'unitadmittime': '2105-03-10 02:12:00', 'unitdischargetime': '2105-03-19 00:55:00', 'hospitaldischargetime': '2105-03-23 17:24:00', 'hospitaldischargestatus': 'alive'}
+
+========================================
+表名: treatment
+========================================
+列：
+  - treatmentid (INT) 
+  - patientunitstayid (INT) 
+  - treatmentname (VARCHAR(200)) 
+  - treatmenttime (TIMESTAMP(0)) 
+
+示例数据（前2行）：
+  {'treatmentid': 0, 'patientunitstayid': 245811, 'treatmentname': 'antibacterials - penicillins', 'treatmenttime': '2105-02-05 07:35:00'}
+  {'treatmentid': 1, 'patientunitstayid': 245811, 'treatmentname': 'therapeutic antibacterials', 'treatmenttime': '2105-02-01 04:36:00'}
+
+========================================
+表名: vitalperiodic
+========================================
+列：
+  - vitalperiodicid (BIGINT) 
+  - patientunitstayid (INT) 
+  - temperature (NUMERIC(11,4)) 
+  - sao2 (INT) 
+  - heartrate (INT) 
+  - respiration (INT) 
+  - systemicsystolic (INT) 
+  - systemicdiastolic (INT) 
+  - systemicmean (INT) 
+  - observationtime (TIMESTAMP(0)) 
+
+示例数据（前2行）：
+  {'vitalperiodicid': 0, 'patientunitstayid': 141340, 'temperature': None, 'sao2': 93, 'heartrate': 65, 'respiration': None, 'systemicsystolic': 149, 'systemicdiastolic': 49, 'systemicmean': 84, 'observationtime': '2104-04-21 13:28:00'}
+  {'vitalperiodicid': 1, 'patientunitstayid': 141340, 'temperature': None, 'sao2': None, 'heartrate': 84, 'respiration': None, 'systemicsystolic': 150, 'systemicdiastolic': 52, 'systemicmean': 85, 'observationtime': '2104-04-21 23:23:00'}
+
